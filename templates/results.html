@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OceanLens — Analysis Results</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --deep:      #04101e;
+      --abyss:     #071a2f;
+      --mid:       #0a2a4a;
+      --surface:   #0d3d6e;
+      --teal:      #00e5c0;
+      --teal-dim:  #00b89a;
+      --coral:     #ff5757;
+      --gold:      #ffc947;
+      --green:     #50c878;
+      --amber:     #ff9f43;
+      --purple:    #a78bfa;
+      --white:     #e8f4f8;
+      --muted:     #6ba3c8;
+      --card-bg:   rgba(13, 61, 110, 0.4);
+      --border:    rgba(0, 229, 192, 0.18);
+      --radius:    14px;
+      --transition: 0.3s ease;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--deep);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(0,80,160,0.4) 0%, transparent 70%),
+        linear-gradient(180deg, #04101e 0%, #071a2f 100%);
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ── Header ── */
+    .page-header {
+      padding: 2rem 0 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--teal), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-decoration: none;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-decoration: none;
+      transition: all var(--transition);
+      background: var(--card-bg);
+      backdrop-filter: blur(6px);
+    }
+
+    .btn-back:hover {
+      color: var(--teal);
+      border-color: rgba(0,229,192,0.4);
+    }
+
+    h2.section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 1rem;
+    }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--teal), transparent);
+      margin: 2rem 0;
+      opacity: 0.3;
+    }
+
+    /* ── Stats Row ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1rem;
+      text-align: center;
+      backdrop-filter: blur(8px);
+      transition: transform var(--transition);
+    }
+
+    .stat-card:hover { transform: translateY(-2px); }
+
+    .stat-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 0.3rem;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* ── Two-column layout for image + summary ── */
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 720px) {
+      .top-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ── Image Panel ── */
+    .image-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      backdrop-filter: blur(8px);
+    }
+
+    .image-panel-header {
+      padding: 0.9rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      font-family: 'Syne', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--teal);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .image-panel img {
+      width: 100%;
+      display: block;
+      object-fit: contain;
+      max-height: 380px;
+      background: rgba(0,0,0,0.2);
+    }
+
+    .image-panel-footer {
+      padding: 0.6rem 1.25rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* Legend pills */
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0.75rem 1.25rem 1rem;
+    }
+
+    .legend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.7rem;
+      border-radius: 100px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .legend-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ── Summary Panel ── */
+    .summary-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.5rem;
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .summary-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--teal);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .summary-text {
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: var(--white);
+      font-weight: 300;
+      flex: 1;
+    }
+
+    .summary-text em {
+      color: var(--teal);
+      font-style: normal;
+    }
+
+    /* ── Detection Cards ── */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .det-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      backdrop-filter: blur(6px);
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+
+    .det-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    }
+
+    .det-card-header {
+      padding: 0.9rem 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .det-card-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .confidence-badge {
+      font-size: 0.72rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 100px;
+      background: rgba(255,255,255,0.08);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .det-card-body {
+      padding: 1rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .info-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      font-size: 0.84rem;
+    }
+
+    .info-key {
+      color: var(--muted);
+      min-width: 80px;
+      flex-shrink: 0;
+      font-weight: 500;
+    }
+
+    .info-val { color: var(--white); line-height: 1.4; }
+
+    /* Risk badge */
+    .risk-badge {
+      display: inline-block;
+      padding: 0.15rem 0.6rem;
+      border-radius: 100px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .risk-High   { background: rgba(255,87,87,0.2);  color: #ff8080; border: 1px solid rgba(255,87,87,0.4); }
+    .risk-Medium { background: rgba(255,159,67,0.2); color: #ffb84d; border: 1px solid rgba(255,159,67,0.4); }
+    .risk-Low    { background: rgba(80,200,120,0.2); color: #70e090; border: 1px solid rgba(80,200,120,0.4); }
+
+    /* Recyclable tag */
+    .recycle-yes { color: var(--green); }
+    .recycle-no  { color: var(--amber); }
+
+    /* Tips list */
+    .tips-list {
+      list-style: none;
+      margin-top: 0.2rem;
+    }
+
+    .tips-list li {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.5;
+      padding-left: 1.2em;
+      position: relative;
+      margin-bottom: 0.25rem;
+    }
+
+    .tips-list li::before {
+      content: '→';
+      position: absolute;
+      left: 0;
+      color: var(--teal);
+      font-size: 0.75rem;
+    }
+
+    /* ── Empty state ── */
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+      background: var(--card-bg);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    .empty-state .icon { font-size: 2rem; display: block; margin-bottom: 0.5rem; }
+
+    /* ── Diseases / clues accordion ── */
+    details {
+      margin-top: 0.4rem;
+      background: rgba(0,0,0,0.15);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    summary {
+      padding: 0.4rem 0.7rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    summary:hover { color: var(--teal); }
+
+    summary::before { content: '▸'; transition: transform 0.2s; }
+    details[open] summary::before { transform: rotate(90deg); }
+
+    .details-body {
+      padding: 0.5rem 0.7rem 0.7rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 3rem 0 2rem;
+      font-size: 0.78rem;
+      color: rgba(107,163,200,0.4);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header -->
+  <div class="page-header">
+    <a href="/" class="brand">OceanLens</a>
+    <a href="/" class="btn-back">← Analyse Another Image</a>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--teal)">{{ stats.total_detections }}</div>
+      <div class="stat-label">Total Detections</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="color:#7cf2df">{{ stats.marine_count }}</div>
+      <div class="stat-label">Marine Animals</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--coral)">{{ stats.plastic_count }}</div>
+      <div class="stat-label">Plastic Items</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--green)">{{ stats.recyclable_count }}</div>
+      <div class="stat-label">Recyclable</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="color:{% if stats.high_risk_count > 0 %}var(--coral){% else %}var(--green){% endif %}">
+        {{ stats.high_risk_count }}
+      </div>
+      <div class="stat-label">High Risk Animals</div>
+    </div>
+  </div>
+
+  <!-- Image + Summary -->
+  <div class="top-grid">
+
+    <!-- Processed image with bounding boxes -->
+    <div class="image-panel">
+      <div class="image-panel-header">🔬 Annotated Image</div>
+
+      {% if processed_b64 %}
+        <img src="{{ processed_b64 }}" alt="Annotated underwater image" />
+      {% elif processed_filename %}
+        <img src="/processed/{{ processed_filename }}" alt="Annotated underwater image" />
+      {% else %}
+        <img src="/static/uploads/{{ original_filename }}" alt="Original uploaded image" style="opacity:0.7" />
+      {% endif %}
+
+      <!-- Colour legend -->
+      <div class="legend-row">
+        <span class="legend-pill" style="background:rgba(0,229,192,0.12);color:#7cf2df;">
+          <span class="legend-dot" style="background:#00e5c0"></span>Marine Animal
+        </span>
+        <span class="legend-pill" style="background:rgba(80,200,120,0.12);color:#70e090;">
+          <span class="legend-dot" style="background:#50c878"></span>Recyclable Plastic
+        </span>
+        <span class="legend-pill" style="background:rgba(255,159,67,0.12);color:#ffb84d;">
+          <span class="legend-dot" style="background:#ff9f43"></span>Non-Recyclable
+        </span>
+        <span class="legend-pill" style="background:rgba(255,87,87,0.12);color:#ff8080;">
+          <span class="legend-dot" style="background:#ff5757"></span>Other Plastic
+        </span>
+      </div>
+
+      <div class="image-panel-footer">Bounding boxes drawn by OceanLens AI</div>
+    </div>
+
+    <!-- AI Summary -->
+    <div class="summary-panel">
+      <div class="summary-label">🤖 AI Conservation Report</div>
+      <p class="summary-text">{{ summary }}</p>
+
+      <div style="padding-top:0.5rem;border-top:1px solid var(--border);">
+        <div style="font-size:0.75rem;color:var(--muted);line-height:1.5;">
+          Analysis powered by <strong style="color:var(--teal)">Anthropic Claude Vision</strong>.<br>
+          Results are AI-generated — verify with a marine biologist for critical decisions.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Marine Animals Section -->
+  <h2 class="section-title">🐠 Marine Animals ({{ marine_animals | length }})</h2>
+
+  {% if marine_animals %}
+  <div class="card-grid">
+    {% for animal in marine_animals %}
+    <div class="det-card">
+      <div class="det-card-header" style="border-left:3px solid var(--teal);">
+        <span class="det-card-label">{{ animal.label | title }}</span>
+        <span class="confidence-badge">{{ "%.0f"|format(animal.confidence * 100) }}% conf.</span>
+      </div>
+      <div class="det-card-body">
+
+        <div class="info-row">
+          <span class="info-key">Risk Level</span>
+          <span class="info-val">
+            <span class="risk-badge risk-{{ animal.risk_level }}">{{ animal.risk_level }}</span>
+          </span>
+        </div>
+
+        <div class="info-row">
+          <span class="info-key">Status</span>
+          <span class="info-val">{{ animal.health_status }}</span>
+        </div>
+
+        {% if animal.health_note and animal.health_note not in ['none observed', 'None', 'null', ''] %}
+        <div class="info-row">
+          <span class="info-key">Observed</span>
+          <span class="info-val" style="color:var(--amber)">{{ animal.health_note }}</span>
+        </div>
+        {% endif %}
+
+        <details>
+          <summary>Known health concerns for this species</summary>
+          <div class="details-body">
+            <ul class="tips-list">
+              {% for disease in animal.common_diseases %}
+              <li>{{ disease }}</li>
+              {% endfor %}
+            </ul>
+            <div style="margin-top:0.6rem;font-size:0.75rem;color:var(--muted);">
+              Visual indicators: {{ animal.visual_clues | join(', ') }}
+            </div>
+          </div>
+        </details>
+
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <span class="icon">🐟</span>
+    No marine animals detected in this image.
+  </div>
+  {% endif %}
+
+  <div class="divider"></div>
+
+  <!-- Plastic Waste Section -->
+  <h2 class="section-title">🗑️ Plastic Waste ({{ plastics | length }})</h2>
+
+  {% if plastics %}
+  <div class="card-grid">
+    {% for plastic in plastics %}
+    <div class="det-card">
+      <div class="det-card-header"
+           style="border-left:3px solid {% if plastic.recyclable %}var(--green){% else %}var(--amber){% endif %}">
+        <span class="det-card-label">{{ plastic.label | title }}</span>
+        <span class="confidence-badge">{{ "%.0f"|format(plastic.confidence * 100) }}% conf.</span>
+      </div>
+      <div class="det-card-body">
+
+        <div class="info-row">
+          <span class="info-key">Recyclable</span>
+          <span class="info-val {% if plastic.recyclable %}recycle-yes{% else %}recycle-no{% endif %}">
+            {% if plastic.recyclable %}✔ Yes{% else %}✘ No{% endif %}
+          </span>
+        </div>
+
+        <div class="info-row">
+          <span class="info-key">Material</span>
+          <span class="info-val">{{ plastic.plastic_material }}</span>
+        </div>
+
+        <details {% if plastic.recyclable %}open{% endif %}>
+          <summary>Recycling &amp; disposal tips</summary>
+          <div class="details-body">
+            <ul class="tips-list">
+              {% for tip in plastic.recycling_tips %}
+              <li>{{ tip }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </details>
+
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <span class="icon">♻️</span>
+    No plastic waste detected in this image.
+  </div>
+  {% endif %}
+
+  <footer>
+    OceanLens &nbsp;·&nbsp; AI-powered marine conservation &nbsp;·&nbsp; 🌊
+  </footer>
+
+</div>
+
+<script>
+  // Animate stat values on load
+  document.querySelectorAll('.stat-value').forEach(el => {
+    const target = parseInt(el.textContent, 10);
+    if (isNaN(target) || target === 0) return;
+    let current = 0;
+    const step  = Math.ceil(target / 20);
+    const timer = setInterval(() => {
+      current = Math.min(current + step, target);
+      el.textContent = current;
+      if (current >= target) clearInterval(timer);
+    }, 40);
+  });
+</script>
+
+</body>
+</html>
